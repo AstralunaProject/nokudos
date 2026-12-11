@@ -152,6 +152,7 @@
       <div class="panel share">
         <h2>Share card</h2>
         <canvas id="card" aria-label="Year in review card"></canvas>
+        <label class="check"><input id="hideEnds" type="checkbox" checked> Hide where routes start and end</label>
         <div class="actions">
           <button id="download" type="button">Download PNG</button>
           <button id="share" type="button" hidden>Share</button>
@@ -162,6 +163,7 @@
     <section class="faq">
       <h2>Questions</h2>
       <details><summary>Is my data uploaded anywhere?</summary><p>No. The ZIP is read by your browser on your device. nokudos has no server, no login and no analytics; the source code is on GitHub.</p></details>
+      <details><summary>Does the share card show where I live?</summary><p>Not by default. The card leaves out a random 300 to 500 m at both ends of every route, and routes shorter than that are not drawn, so the lines stop short of your door. The lines still show your part of town, so keep the option on for any card you post. The heatmap on this page is never cut, since it stays on your device.</p></details>
       <details><summary>Do I need Strava Premium or Garmin Connect+?</summary><p>No. Both exports are available on free accounts, and so is nokudos.</p></details>
       <details><summary>Why are personal bests missing for some activities?</summary><p>Bests come from the GPS track of each activity. Treadmill, indoor and manual activities have no track, so they count in the totals but not in the bests or the map.</p></details>
       <details><summary>How big a file can it handle?</summary><p>The ZIP is read piece by piece instead of all at once. Exports with thousands of activities take a minute or two, because every GPS track is decoded.</p></details>

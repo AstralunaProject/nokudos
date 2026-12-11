@@ -15,7 +15,7 @@
 - **Route heatmap:** every GPS track drawn over itself and zoomed on where most activities start, with no map tiles fetched
 - **Personal bests from the GPS tracks:** 1 km, 1 mile, 5 km, 10 km, half marathon and marathon for runs; 10, 20, 40 and 100 km for rides
 - **Month-by-month chart**, a calendar of every active day, a breakdown by sport, the longest activity and the biggest climb
-- **Share card:** a 1080×1350 PNG to download or send straight to an app from your phone
+- **Share card:** a 1080×1350 PNG to download or send straight to an app from your phone, with a random 300 to 500 m cut from both ends of every route so it does not point at your door
 - Filters by year and sport; km or miles
 
 ## Your data stays on your device

@@ -115,3 +115,61 @@ export function buildTrack(raw, sport) {
     efforts: bestEfforts(points, EFFORTS[sport] ?? []),
   };
 }
+
+/** Meters left out at each end of a route on the share card: a random amount in this range. */
+export const HIDDEN_END = { min: 300, max: 500 };
+
+/**
+ * Copy of a track without its first `startMeters` and last `endMeters` along the route, so a
+ * picture of it does not point at the door where it begins or ends. Null when nothing is left.
+ * @param {Track} track @param {number} startMeters @param {number} endMeters
+ * @returns {Track | null}
+ */
+export function trimEnds(track, startMeters, endMeters) {
+  const c = track.coords;
+  const n = c.length / 2;
+  if (n < 2) return null;
+  const cumulative = [0];
+  for (let i = 1; i < n; i++) cumulative.push(cumulative[i - 1] + haversine(c[2 * i - 2], c[2 * i - 1], c[2 * i], c[2 * i + 1]));
+  const from = startMeters;
+  const to = cumulative[n - 1] - endMeters;
+  if (to - from < DRAW_SPACING) return null;
+
+  /** Point `meters` along the route, between the two fixes around it. @param {number} meters */
+  const at = (meters) => {
+    let i = 1;
+    while (i < n - 1 && cumulative[i] < meters) i++;
+    const span = cumulative[i] - cumulative[i - 1];
+    const f = span > 0 ? (meters - cumulative[i - 1]) / span : 0;
+    const round = (/** @type {number} */ v) => Math.round(v * 1e5) / 1e5;
+    return [round(c[2 * i - 2] + (c[2 * i] - c[2 * i - 2]) * f), round(c[2 * i - 1] + (c[2 * i + 1] - c[2 * i - 1]) * f)];
+  };
+  const coords = at(from);
+  for (let i = 0; i < n; i++) if (cumulative[i] > from && cumulative[i] < to) coords.push(c[2 * i], c[2 * i + 1]);
+  coords.push(...at(to));
+  return { ...track, coords };
+}
+
+/**
+ * A number in [0, 1) that depends only on the seed, the track and which end it is, so the
+ * card looks the same on every redraw and two cards of the same routes cut them alike.
+ * @param {number} seed @param {number} start @param {number} end
+ */
+function unit(seed, start, end) {
+  let h = (seed ^ Math.imul(end + 1, 0x9e3779b1)) >>> 0;
+  h = Math.imul(h ^ (start % 4294967296), 0x85ebca6b);
+  h = Math.imul(h ^ Math.floor(start / 4294967296) ^ (h >>> 13), 0xc2b2ae35);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+
+/**
+ * Every track with a random 300 to 500 m cut from each end; routes shorter than the cut drop out.
+ * @param {Track[]} tracks @param {number} seed
+ */
+export function hideEnds(tracks, seed) {
+  const cut = (/** @type {number} */ u) => HIDDEN_END.min + u * (HIDDEN_END.max - HIDDEN_END.min);
+  return /** @type {Track[]} */ (
+    tracks.map((t) => trimEnds(t, cut(unit(seed, t.start, 0)), cut(unit(seed, t.start, 1)))).filter(Boolean)
+  );
+}

@@ -1,6 +1,7 @@
 import { CARD, drawCard } from "./card.js";
 import { calendar, monthBars } from "./charts.js";
 import { clock, distance, effortLabel, elevation, hours, pace, speed } from "./format.js";
+import { hideEnds } from "./geo.js";
 import { drawRoutes, focusBounds } from "./heatmap.js";
 import { SPORT_LABELS, SPORTS } from "./sports.js";
 import { review, uniqueTracks, yearsOf } from "./stats.js";
@@ -41,6 +42,7 @@ const note = element("note", HTMLParagraphElement);
 const map = element("map", HTMLCanvasElement);
 const card = element("card", HTMLCanvasElement);
 const shareButton = element("share", HTMLButtonElement);
+const hideEndsBox = element("hideEnds", HTMLInputElement);
 
 /** @type {ExportData | null} */
 let data = null;
@@ -54,6 +56,23 @@ function savedUnits() {
   }
 }
 unitsSelect.value = savedUnits();
+
+/**
+ * Random number kept in this browser, so the ends cut from the share card are not guessable
+ * and stay the same on every card made here (comparing cards then reveals nothing more).
+ */
+function privacySeed() {
+  try {
+    const saved = Number(localStorage.getItem("seed"));
+    if (Number.isInteger(saved) && saved > 0) return saved;
+    const seed = crypto.getRandomValues(new Uint32Array(1))[0] || 1;
+    localStorage.setItem("seed", String(seed));
+    return seed;
+  } catch {
+    return crypto.getRandomValues(new Uint32Array(1))[0] || 1;
+  }
+}
+const SEED = privacySeed();
 
 /** @param {string} message */
 function fail(message) {
@@ -194,7 +213,7 @@ function render() {
   if (r.count) highlights.push(["Average per active day", hours(r.movingTime / Math.max(1, r.activeDays))]);
   fill(element("highlights", HTMLUListElement), highlights, "Nothing this year yet");
 
-  drawCard(card, { review: r, tracks, units, sport, accent: ACCENT });
+  drawCard(card, { review: r, tracks: hideEndsBox.checked ? hideEnds(tracks, SEED) : tracks, units, sport, accent: ACCENT });
 }
 
 /** @returns {Promise<File | null>} */
@@ -233,6 +252,7 @@ element("reset", HTMLButtonElement).addEventListener("click", () => {
 
 yearSelect.addEventListener("change", render);
 sportSelect.addEventListener("change", render);
+hideEndsBox.addEventListener("change", render);
 unitsSelect.addEventListener("change", () => {
   try {
     localStorage.setItem("units", unitsSelect.value);
